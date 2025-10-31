@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Ficha de Personagem - Ordem Paranormal (CRUD)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body onload="inicializarAplicacao()">
+<h1>Ficha de Personagem - Ordem Paranormal</h1>
+
+<hr>
+
+<h2>Lista de Personagens Cadastrados</h2>
+<button onclick="listarPersonagens()">Recarregar Lista</button>
+<ul id="listaPersonagens">
+    <li>Carregando...</li>
+</ul>
+
+<hr>
+
+<h2>Criar Personagem</h2>
+<div id="form-criar">
+    <div class="form-row highlight-input"><span>Nome:</span> <input type="text" id="nome" required></div>
+    <div class="form-row highlight-input"><span>Idade:</span> <input type="number" id="idade" min="0"></div>
+    <div class="form-row highlight-input"><span>Classe:</span>
+        <select id="classe">
+            <option value="Combatente">Combatente</option>
+            <option value="Ocultista">Ocultista</option>
+            <option value="Especialista">Especialista</option>
+        </select>
+    </div>
+
+    <h3>Estatísticas</h3>
+    <div class="grid-container">
+        <div class="form-row"><span>Vida:</span> <input type="number" id="vida"></div>
+        <div class="form-row"><span>Sanidade:</span> <input type="number" id="sanidade"></div>
+        <div class="form-row"><span>NEX (%):</span> <input type="number" id="nex" min="-999" max="100"></div>
+        <div class="form-row"><span>Defesa:</span> <input type="number" id="defesa" min="0"></div>
+        <div class="form-row"><span>Pontos de Exp.:</span> <input type="number" id="pontos_experiencia" min="0"></div>
+    </div>
+
+    <h3>Atributos Base</h3>
+    <div class="grid-container">
+        <div class="form-row"><span>FOR:</span> <input type="number" id="forca"></div>
+        <div class="form-row"><span>AGI:</span> <input type="number" id="agilidade"></div>
+        <div class="form-row"><span>INT:</span> <input type="number" id="intelecto"></div>
+        <div class="form-row"><span>PRE:</span> <input type="number" id="presenca"></div>
+        <div class="form-row"><span>VIG:</span> <input type="number" id="vigor"></div>
+    </div>
+
+    <button onclick="criar()">Salvar Personagem</button>
+</div>
+
+<hr>
+
+<h2>Atualizar Personagem</h2>
+<p>*Atributos (FOR, AGI...) só serão atualizados se o **Novo NEX for maior** que o atual.</p>
+
+<div class="form-row">
+    <span>Nome:</span>
+    <input type="text" id="nomeAtualizar" list="nomesPersonagens" onchange="preencherCamposAtualizacao(this.value)">
+    <datalist id="nomesPersonagens"></datalist>
+</div>
+
+<h3>Estatísticas Atuais</h3>
+<div class="grid-container">
+    <div class="form-row"><span>Nova Vida:</span> <input type="number" id="novaVida"></div>
+    <div class="form-row"><span>Nova Sanidade:</span> <input type="number" id="novaSanidade"></div>
+    <div class="form-row"><span>Novo NEX (%):</span> <input type="number" id="novoNEX"></div>
+    <div class="form-row"><span>Nova Defesa:</span> <input type="number" id="novaDefesa"></div>
+    <div class="form-row"><span>Novos PE:</span> <input type="number" id="novosPE"></div>
+</div>
+
+<h3>Atributos Atuais (Preencher para Aumentar NEX)</h3>
+<div class="grid-container">
+    <div class="form-row"><span>Nova FOR:</span> <input type="number" id="novaForca"></div>
+    <div class="form-row"><span>Nova AGI:</span> <input type="number" id="novaAgilidade"></div>
+    <div class="form-row"><span>Nova INT:</span> <input type="number" id="novoIntelecto"></div>
+    <div class="form-row"><span>Nova PRE:</span> <input type="number" id="novaPresenca"></div>
+    <div class="form-row"><span>Nova VIG:</span> <input type="number" id="novoVigor"></div>
+</div>
+
+<button onclick="atualizar()">Atualizar Personagem</button>
+
+<hr>
+
+<div style="display: flex; gap: 20px;">
+    <div style="flex: 1;">
+        <h2>Buscar Detalhes</h2>
+        <p>Use este campo para verificar rapidamente os atributos de um personagem.</p>
+        <input type="text" id="buscarNome" placeholder="Nome do Personagem para buscar" class="input-full-width">
+        <button onclick="buscar()">Buscar Detalhes</button>
+        <div id="resultadoBuscar" style="margin-top: 15px;"></div>
+    </div>
+
+    <div style="flex: 1;">
+        <h2>Deletar Personagem</h2>
+        <p>Atenção: A deleção é permanente e não pode ser desfeita.</p>
+        <input type="text" id="deletarNome" placeholder="Nome do Personagem para deletar" class="input-full-width">
+        <button onclick="deletar()">Deletar</button>
+    </div>
+</div>
+
+<script>
+    const API_URL = "http://localhost:8080/personagem";
+
+    async function inicializarAplicacao() {
+        listarPersonagens();
+    }
+
+    async function listarPersonagens() {
+        const lista = document.getElementById("listaPersonagens");
+        lista.innerHTML = "<li>Carregando...</li>";
+        try {
+            const response = await fetch(`${API_URL}/todos`);
+            const personagens = await response.json();
+            lista.innerHTML = "";
+            const datalist = document.getElementById("nomesPersonagens");
+            datalist.innerHTML = "";
+
+            personagens.forEach(p => {
+                const li = document.createElement("li");
+                li.innerHTML = `
+                    <strong>${p.nome}</strong>
+                    <div class="detalhes">
+                        <span>Classe: ${p.classe}</span>
+                        <span>Idade: ${p.idade}</span>
+                        <span>Vida: ${p.vida}</span>
+                        <span>Sanidade: ${p.sanidade}</span>
+                        <span class="stat-nex">NEX: ${p.nex}%</span>
+                    </div>`;
+                lista.appendChild(li);
+
+                const option = document.createElement("option");
+                option.value = p.nome;
+                datalist.appendChild(option);
+            });
+        } catch (e) {
+            lista.innerHTML = "<li>Erro ao carregar personagens.</li>";
+        }
+    }
+
+    async function criar() {
+        const data = {
+            nome: document.getElementById("nome").value,
+            idade: document.getElementById("idade").value,
+            classe: document.getElementById("classe").value,
+            vida: document.getElementById("vida").value,
+            sanidade: document.getElementById("sanidade").value,
+            nex: document.getElementById("nex").value,
+            defesa: document.getElementById("defesa").value,
+            pontos_experiencia: document.getElementById("pontos_experiencia").value,
+            forca: document.getElementById("forca").value,
+            agilidade: document.getElementById("agilidade").value,
+            intelecto: document.getElementById("intelecto").value,
+            presenca: document.getElementById("presenca").value,
+            vigor: document.getElementById("vigor").value
+        };
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+            alert("Personagem criado com sucesso!");
+            listarPersonagens();
+        } else {
+            alert("Erro ao criar personagem!");
+        }
+    }
+
+    async function preencherCamposAtualizacao(nome) {
+        const response = await fetch(`${API_URL}?nome=${encodeURIComponent(nome)}`);
+        if (response.ok) {
+            const p = await response.json();
+            document.getElementById("novaVida").value = p.vida;
+            document.getElementById("novaSanidade").value = p.sanidade;
+            document.getElementById("novoNEX").value = p.nex;
+            document.getElementById("novaDefesa").value = p.defesa;
+            document.getElementById("novosPE").value = p.pontos_experiencia;
+            document.getElementById("novaForca").value = p.forca;
+            document.getElementById("novaAgilidade").value = p.agilidade;
+            document.getElementById("novoIntelecto").value = p.intelecto;
+            document.getElementById("novaPresenca").value = p.presenca;
+            document.getElementById("novoVigor").value = p.vigor;
+        }
+    }
+
+    async function atualizar() {
+        const nome = document.getElementById("nomeAtualizar").value;
+        const data = {
+            vida: document.getElementById("novaVida").value,
+            sanidade: document.getElementById("novaSanidade").value,
+            nex: document.getElementById("novoNEX").value,
+            defesa: document.getElementById("novaDefesa").value,
+            pontos_experiencia: document.getElementById("novosPE").value,
+            forca: document.getElementById("novaForca").value,
+            agilidade: document.getElementById("novaAgilidade").value,
+            intelecto: document.getElementById("novoIntelecto").value,
+            presenca: document.getElementById("novaPresenca").value,
+            vigor: document.getElementById("novoVigor").value
+        };
+
+        const response = await fetch(`${API_URL}?nome=${encodeURIComponent(nome)}`, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+            alert("Personagem atualizado!");
+            listarPersonagens();
+        } else {
+            alert("Erro ao atualizar personagem!");
+        }
+    }
+
+    async function buscar() {
+        const nome = document.getElementById("buscarNome").value;
+        const resDiv = document.getElementById("resultadoBuscar");
+        const response = await fetch(`${API_URL}?nome=${encodeURIComponent(nome)}`);
+        if (response.ok) {
+            const p = await response.json();
+            resDiv.innerHTML = `
+                <strong>${p.nome}</strong><br>
+                Classe: ${p.classe}<br>
+                Idade: ${p.idade}<br>
+                Vida: ${p.vida}<br>
+                Sanidade: ${p.sanidade}<br>
+                NEX: ${p.nex}%<br>`;
+        } else {
+            resDiv.innerHTML = "Personagem não encontrado.";
+        }
+    }
+
+    async function deletar() {
+        const nome = document.getElementById("deletarNome").value;
+        const response = await fetch(`${API_URL}?nome=${encodeURIComponent(nome)}`, { method: "DELETE" });
+        if (response.ok) {
+            alert("Personagem deletado!");
+            listarPersonagens();
+        } else {
+            alert("Erro ao deletar personagem!");
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+/* ================================
+   style.css — Ficha com campos nomeados fora
+   ================================ */
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 20px auto;
+    max-width: 900px;
+    background-color: #f4f6f8;
+    color: #2c3e50;
+}
+
+h1 {
+    text-align: center;
+    color: #5b4db1;
+    margin-bottom: 25px;
+}
+
+h2 {
+    color: #4a4a6a;
+    border-left: 5px solid #a779e3;
+    padding-left: 8px;
+    margin-top: 40px;
+    font-size: 1.4em;
+}
+
+h3 {
+    color: #5a5a7d;
+    margin-top: 20px;
+    font-size: 1.1em;
+}
+
+/* ========== Inputs com nome antes ========== */
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px 20px;
+    margin-top: 10px;
+}
+
+.grid-container div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 6px 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.grid-container div span {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.grid-container div input {
+    width: 70px;
+    padding: 4px 6px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Input full width (ex: nome, idade) */
+.input-full-width {
+    width: 100%;
+    display: block;
+    margin: 8px 0;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+/* Botões */
+button {
+    background-color: #a779e3;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+    border-radius: 6px;
+    padding: 10px 15px;
+    margin-top: 10px;
+}
+
+button:hover {
+    background-color: #8e5be0;
+    transform: translateY(-2px);
+}
+
+/* Lista de personagens */
+#listaPersonagens {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+#listaPersonagens li {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#listaPersonagens li:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+#listaPersonagens strong {
+    font-size: 1.2em;
+    color: #8e5be0;
+    margin-bottom: 5px;
+}
+
+#listaPersonagens .detalhes {
+    font-size: 0.9em;
+    color: #2c3e50;
+    margin-top: 5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#listaPersonagens .detalhes span {
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background-color: #f0f0f0;
+}
+
+#listaPersonagens .stat-nex {
+    color: #e34a64;
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+    .grid-container {
+        grid-template-columns: 1fr;
+    }
+}
